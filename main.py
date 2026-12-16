@@ -18,7 +18,6 @@ def run_flask():
     port = int(os.environ.get("PORT", 8080))
     app.run(host='0.0.0.0', port=port)
 
-# 📚 خواندن محتوا از فایل‌های جدا
 from chapter1_data import LESSON, NOTES, FORMULAS, QUESTIONS, QUIZ
 from chapter1_hard import HARD_QUESTIONS, HARD_QUIZ
 
@@ -34,7 +33,6 @@ CHAPTERS = {
     }
 }
 
-# ذخیره وضعیت کوییز کاربران
 quiz_state = {}
 hard_quiz_state = {}
 
@@ -49,9 +47,7 @@ def main_menu():
         InlineKeyboardButton("📙 فصل ۴", callback_data="chapter_4"),
         InlineKeyboardButton("📔 فصل ۵", callback_data="chapter_5"),
     )
-    kb.add(
-        InlineKeyboardButton("❓ راهنما", callback_data="help_msg"),
-    )
+    kb.add(InlineKeyboardButton("❓ راهنما", callback_data="help_msg"))
     return kb
 
 def chapter_menu(ch):
@@ -66,14 +62,12 @@ def chapter_menu(ch):
     )
     kb.add(
         InlineKeyboardButton("🎯 کوییز (۵۰)", callback_data=f"quiz_{ch}"),
-        InlineKeyboardButton("🔥 سؤالات سخت (۳۰)", callback_data=f"hard_{ch}"),
+        InlineKeyboardButton("🔥 سؤالات سخت", callback_data=f"hard_{ch}"),
     )
     kb.add(
-        InlineKeyboardButton("🔑 دیدن جواب‌ها", callback_data=f"answers_{ch}"),
+        InlineKeyboardButton("🔑 دیدن جواب سؤالات", callback_data=f"answers_menu_{ch}"),
     )
-    kb.add(
-        InlineKeyboardButton("🔙 بازگشت به فصل‌ها", callback_data="back_main"),
-    )
+    kb.add(InlineKeyboardButton("🔙 بازگشت به فصل‌ها", callback_data="back_main"))
     return kb
 
 def hard_menu(ch):
@@ -83,23 +77,22 @@ def hard_menu(ch):
         InlineKeyboardButton("🎯 کوییز سخت", callback_data=f"hardquiz_{ch}"),
     )
     kb.add(
-        InlineKeyboardButton("🔙 بازگشت", callback_data=f"chapter_{ch}"),
+        InlineKeyboardButton("🔑 دیدن جواب سؤالات سخت", callback_data=f"hardanswers_menu_{ch}"),
     )
+    kb.add(InlineKeyboardButton("🔙 بازگشت", callback_data=f"chapter_{ch}"))
     return kb
 
 @bot.message_handler(commands=['start', 'help'])
 def send_welcome(message):
     bot.reply_to(
         message,
-        "سلام! 👋\n"
-        "به ربات درسنامه فیزیک دهم (رشته ریاضی) خوش اومدی.\n\n"
+        "سلام! 👋\nبه ربات درسنامه فیزیک دهم (رشته ریاضی) خوش اومدی.\n\n"
         "📚 *راهنما:*\n"
         "1️⃣ روی دکمه «فصل ۱» بزن.\n"
         "2️⃣ یکی از گزینه‌ها رو انتخاب کن:\n"
         "   📖 درسنامه | 📌 نکات | 📐 فرمول‌ها\n"
         "   📝 سؤالات | 🎯 کوییز | 🔥 سؤالات سخت | 🔑 دیدن جواب‌ها\n\n"
-        "💡 در کوییز، اگه جواب رو اشتباه بزنی، راهنمایی کامل می‌گیری!\n\n"
-        "🚧 فصل‌های ۲ تا ۵ به زودی اضافه می‌شن.",
+        "💡 در کوییز، اگه جواب رو اشتباه بزنی، راهنمایی کامل می‌گیری!",
         reply_markup=main_menu(),
         parse_mode='Markdown'
     )
@@ -107,14 +100,11 @@ def send_welcome(message):
 @bot.callback_query_handler(func=lambda call: True)
 def callback_handler(call):
     data = call.data
+    chat_id = call.message.chat.id
+    msg_id = call.message.message_id
 
     if data == "back_main":
-        bot.edit_message_text(
-            "یک فصل رو انتخاب کن:",
-            chat_id=call.message.chat.id,
-            message_id=call.message.message_id,
-            reply_markup=main_menu()
-        )
+        bot.edit_message_text("یک فصل رو انتخاب کن:", chat_id=chat_id, message_id=msg_id, reply_markup=main_menu())
         return
 
     if data == "help_msg":
@@ -123,13 +113,10 @@ def callback_handler(call):
             "1️⃣ روی یکی از دکمه‌های فصل بزن.\n"
             "2️⃣ یکی از بخش‌ها رو انتخاب کن:\n"
             "   📖 درسنامه | 📌 نکات | 📐 فرمول‌ها\n"
-            "   📝 سؤالات | 🎯 کوییز | 🔥 سؤالات سخت | 🔑 دیدن جواب‌ها\n\n"
-            "💡 در کوییز، اگه جواب رو اشتباه بزنی، راهنمایی کامل می‌گیری!\n\n"
-            "🔙 برای بازگشت به منوی اصلی، دکمه «بازگشت به فصل‌ها» رو بزن.",
-            chat_id=call.message.chat.id,
-            message_id=call.message.message_id,
-            reply_markup=main_menu(),
-            parse_mode='Markdown'
+            "   📝 سؤالات | 🎯 کوییز | 🔥 سؤالات سخت\n\n"
+            "🔑 در بخش «دیدن جواب سؤالات»، می‌تونی روی هر سؤال بزنی و جواب + توضیحش رو ببینی.",
+            chat_id=chat_id, message_id=msg_id,
+            reply_markup=main_menu(), parse_mode='Markdown'
         )
         bot.answer_callback_query(call.id)
         return
@@ -139,96 +126,121 @@ def callback_handler(call):
         if ch not in CHAPTERS:
             bot.answer_callback_query(call.id, f"🚧 فصل {ch} به زودی اضافه می‌شه!")
             return
-        bot.edit_message_text(
-            f"📚 فصل {ch} — یکی از بخش‌ها رو انتخاب کن:",
-            chat_id=call.message.chat.id,
-            message_id=call.message.message_id,
-            reply_markup=chapter_menu(ch)
-        )
+        bot.edit_message_text(f"📚 فصل {ch} — یکی از بخش‌ها رو انتخاب کن:", chat_id=chat_id, message_id=msg_id, reply_markup=chapter_menu(ch))
         return
 
     if data.startswith("lesson_"):
         ch = int(data.split("_")[1])
-        bot.send_message(call.message.chat.id, CHAPTERS[ch]["lesson"], parse_mode='Markdown')
+        bot.send_message(chat_id, CHAPTERS[ch]["lesson"], parse_mode='Markdown')
         bot.answer_callback_query(call.id)
         return
 
     if data.startswith("notes_"):
         ch = int(data.split("_")[1])
-        bot.send_message(call.message.chat.id, CHAPTERS[ch]["notes"], parse_mode='Markdown')
+        bot.send_message(chat_id, CHAPTERS[ch]["notes"], parse_mode='Markdown')
         bot.answer_callback_query(call.id)
         return
 
     if data.startswith("formulas_"):
         ch = int(data.split("_")[1])
-        bot.send_message(call.message.chat.id, CHAPTERS[ch]["formulas"], parse_mode='Markdown')
+        bot.send_message(chat_id, CHAPTERS[ch]["formulas"], parse_mode='Markdown')
         bot.answer_callback_query(call.id)
         return
 
-    # سؤالات تشریحی معمولی
+    # نمایش سؤالات تشریحی (بدون جواب)
     if data.startswith("questions_"):
         ch = int(data.split("_")[1])
         text = f"📝 *سؤالات تشریحی فصل {ch}:*\n\n"
         for i, (q, a, exp) in enumerate(CHAPTERS[ch]["questions"], 1):
             text += f"{i}. {q}\n"
-        text += "\n🔑 برای دیدن جواب‌ها، دکمه «دیدن جواب‌ها» رو بزن."
-        bot.send_message(call.message.chat.id, text, parse_mode='Markdown')
+        text += "\n🔑 برای دیدن جواب هر سؤال، دکمه «دیدن جواب سؤالات» رو بزن."
+        bot.send_message(chat_id, text, parse_mode='Markdown')
         bot.answer_callback_query(call.id)
         return
 
-    # دیدن جواب‌های سؤالات معمولی
-    if data.startswith("answers_"):
-        ch = int(data.split("_")[1])
-        text = f"🔑 *جواب‌های سؤالات تشریحی فصل {ch}:*\n\n"
-        for i, (q, a, exp) in enumerate(CHAPTERS[ch]["questions"], 1):
-            text += f"{i}. {a}\n💡 {exp}\n\n"
-        bot.send_message(call.message.chat.id, text, parse_mode='Markdown')
+    # منوی دیدن جواب سؤالات (دکمه برای هر سؤال)
+    if data.startswith("answers_menu_"):
+        ch = int(data.split("_")[2])
+        kb = InlineKeyboardMarkup(row_width=5)
+        total = len(CHAPTERS[ch]["questions"])
+        for i in range(total):
+            kb.add(InlineKeyboardButton(f"{i+1}", callback_data=f"showans_{ch}_{i}"))
+        kb.add(InlineKeyboardButton("🔙 بازگشت", callback_data=f"chapter_{ch}"))
+        bot.send_message(chat_id, f"🔑 روی شماره هر سؤال بزن تا جواب و توضیحش رو ببینی (۱ تا {total}):", reply_markup=kb)
+        bot.answer_callback_query(call.id)
+        return
+
+    # نمایش جواب یک سؤال خاص
+    if data.startswith("showans_"):
+        parts = data.split("_")
+        ch = int(parts[1])
+        idx = int(parts[2])
+        q, a, exp = CHAPTERS[ch]["questions"][idx]
+        text = f"📝 *سؤال {idx+1}:*\n{q}\n\n✅ *جواب:* {a}\n\n💡 *توضیح:* {exp}"
+        bot.send_message(chat_id, text, parse_mode='Markdown')
         bot.answer_callback_query(call.id)
         return
 
     # منوی سؤالات سخت
     if data.startswith("hard_"):
         ch = int(data.split("_")[1])
-        bot.edit_message_text(
-            f"🔥 سؤالات سخت فصل {ch} — یکی از بخش‌ها رو انتخاب کن:",
-            chat_id=call.message.chat.id,
-            message_id=call.message.message_id,
-            reply_markup=hard_menu(ch)
-        )
+        bot.edit_message_text(f"🔥 سؤالات سخت فصل {ch} — یکی از بخش‌ها رو انتخاب کن:", chat_id=chat_id, message_id=msg_id, reply_markup=hard_menu(ch))
         bot.answer_callback_query(call.id)
         return
 
-    # سؤالات تشریحی سخت (فقط سؤال، بدون جواب)
+    # سؤالات تشریحی سخت
     if data.startswith("hardq_"):
         ch = int(data.split("_")[1])
         text = f"🔥 *سؤالات تشریحی سخت فصل {ch}:*\n\n"
         for i, (q, a, exp) in enumerate(CHAPTERS[ch]["hard_questions"], 1):
             text += f"{i}. {q}\n"
-        text += "\n🔑 برای دیدن جواب‌ها، از دکمه «دیدن جواب‌ها» استفاده کن."
-        bot.send_message(call.message.chat.id, text, parse_mode='Markdown')
+        text += "\n🔑 برای دیدن جواب هر سؤال، دکمه «دیدن جواب سؤالات سخت» رو بزن."
+        bot.send_message(chat_id, text, parse_mode='Markdown')
         bot.answer_callback_query(call.id)
         return
 
-    # کوییز سخت
-    if data.startswith("hardquiz_"):
-        ch = int(data.split("_")[1])
-        hard_quiz_state[call.message.chat.id] = {"chapter": ch, "index": 0, "score": 0}
-        send_quiz_question(call.message.chat.id, call.message.message_id, hard=True)
+    # منوی دیدن جواب سؤالات سخت
+    if data.startswith("hardanswers_menu_"):
+        ch = int(data.split("_")[2])
+        kb = InlineKeyboardMarkup(row_width=5)
+        total = len(CHAPTERS[ch]["hard_questions"])
+        for i in range(total):
+            kb.add(InlineKeyboardButton(f"{i+1}", callback_data=f"showhardans_{ch}_{i}"))
+        kb.add(InlineKeyboardButton("🔙 بازگشت", callback_data=f"hard_{ch}"))
+        bot.send_message(chat_id, f"🔑 روی شماره هر سؤال بزن تا جواب و توضیحش رو ببینی (۱ تا {total}):", reply_markup=kb)
+        bot.answer_callback_query(call.id)
+        return
+
+    # نمایش جواب سؤال سخت خاص
+    if data.startswith("showhardans_"):
+        parts = data.split("_")
+        ch = int(parts[1])
+        idx = int(parts[2])
+        q, a, exp = CHAPTERS[ch]["hard_questions"][idx]
+        text = f"🔥 *سؤال سخت {idx+1}:*\n{q}\n\n✅ *جواب:* {a}\n\n💡 *توضیح:* {exp}"
+        bot.send_message(chat_id, text, parse_mode='Markdown')
         bot.answer_callback_query(call.id)
         return
 
     # شروع کوییز معمولی
     if data.startswith("quiz_"):
         ch = int(data.split("_")[1])
-        quiz_state[call.message.chat.id] = {"chapter": ch, "index": 0, "score": 0}
-        send_quiz_question(call.message.chat.id, call.message.message_id, hard=False)
+        quiz_state[chat_id] = {"chapter": ch, "index": 0, "score": 0}
+        send_quiz_question(chat_id, msg_id, hard=False)
+        bot.answer_callback_query(call.id)
+        return
+
+    # شروع کوییز سخت
+    if data.startswith("hardquiz_"):
+        ch = int(data.split("_")[1])
+        hard_quiz_state[chat_id] = {"chapter": ch, "index": 0, "score": 0}
+        send_quiz_question(chat_id, msg_id, hard=True)
         bot.answer_callback_query(call.id)
         return
 
     # جواب کوییز معمولی
     if data.startswith("answer_"):
         chosen = int(data.split("_")[1])
-        chat_id = call.message.chat.id
         state = quiz_state.get(chat_id)
         if not state:
             return
@@ -240,31 +252,16 @@ def callback_handler(call):
             state["score"] += 1
             feedback = f"✅ *درست!* جواب صحیح: {opts[correct]}"
         else:
-            feedback = (
-                f"❌ *اشتباه!*\n"
-                f"جواب صحیح: *{opts[correct]}*\n\n"
-                f"💡 *راهنما:* {hint}"
-            )
+            feedback = f"❌ *اشتباه!*\nجواب صحیح: *{opts[correct]}*\n\n💡 *راهنما:* {hint}"
 
         state["index"] += 1
-
         if state["index"] < len(CHAPTERS[ch]["quiz"]):
-            bot.edit_message_text(
-                f"{feedback}\n\n➡️ سؤال بعدی...",
-                chat_id=chat_id,
-                message_id=call.message.message_id,
-                parse_mode='Markdown'
-            )
+            bot.edit_message_text(f"{feedback}\n\n➡️ سؤال بعدی...", chat_id=chat_id, message_id=msg_id, parse_mode='Markdown')
             send_quiz_question(chat_id, None, hard=False)
         else:
             score = state["score"]
             total = len(CHAPTERS[ch]["quiz"])
-            bot.edit_message_text(
-                f"{feedback}\n\n🎉 کوییز تموم شد!\nامتیاز تو: *{score}* از *{total}*",
-                chat_id=chat_id,
-                message_id=call.message.message_id,
-                parse_mode='Markdown'
-            )
+            bot.edit_message_text(f"{feedback}\n\n🎉 کوییز تموم شد!\nامتیاز تو: *{score}* از *{total}*", chat_id=chat_id, message_id=msg_id, parse_mode='Markdown')
             del quiz_state[chat_id]
         bot.answer_callback_query(call.id)
         return
@@ -272,7 +269,6 @@ def callback_handler(call):
     # جواب کوییز سخت
     if data.startswith("hanswer_"):
         chosen = int(data.split("_")[1])
-        chat_id = call.message.chat.id
         state = hard_quiz_state.get(chat_id)
         if not state:
             return
@@ -284,31 +280,16 @@ def callback_handler(call):
             state["score"] += 1
             feedback = f"✅ *درست!* جواب صحیح: {opts[correct]}"
         else:
-            feedback = (
-                f"❌ *اشتباه!*\n"
-                f"جواب صحیح: *{opts[correct]}*\n\n"
-                f"💡 *راهنما:* {hint}"
-            )
+            feedback = f"❌ *اشتباه!*\nجواب صحیح: *{opts[correct]}*\n\n💡 *راهنما:* {hint}"
 
         state["index"] += 1
-
         if state["index"] < len(CHAPTERS[ch]["hard_quiz"]):
-            bot.edit_message_text(
-                f"{feedback}\n\n➡️ سؤال بعدی...",
-                chat_id=chat_id,
-                message_id=call.message.message_id,
-                parse_mode='Markdown'
-            )
+            bot.edit_message_text(f"{feedback}\n\n➡️ سؤال بعدی...", chat_id=chat_id, message_id=msg_id, parse_mode='Markdown')
             send_quiz_question(chat_id, None, hard=True)
         else:
             score = state["score"]
             total = len(CHAPTERS[ch]["hard_quiz"])
-            bot.edit_message_text(
-                f"{feedback}\n\n🎉 کوییز سخت تموم شد!\nامتیاز تو: *{score}* از *{total}*",
-                chat_id=chat_id,
-                message_id=call.message.message_id,
-                parse_mode='Markdown'
-            )
+            bot.edit_message_text(f"{feedback}\n\n🎉 کوییز سخت تموم شد!\nامتیاز تو: *{score}* از *{total}*", chat_id=chat_id, message_id=msg_id, parse_mode='Markdown')
             del hard_quiz_state[chat_id]
         bot.answer_callback_query(call.id)
         return
@@ -316,29 +297,22 @@ def callback_handler(call):
 def send_quiz_question(chat_id, edit_msg_id, hard=False):
     if hard:
         state = hard_quiz_state.get(chat_id)
-        if not state:
-            return
-        ch = state["chapter"]
-        idx = state["index"]
+        if not state: return
+        ch = state["chapter"]; idx = state["index"]
         q, opts, correct, hint = CHAPTERS[ch]["hard_quiz"][idx]
-        prefix = "hanswer_"
-        total = len(CHAPTERS[ch]["hard_quiz"])
+        prefix = "hanswer_"; total = len(CHAPTERS[ch]["hard_quiz"])
     else:
         state = quiz_state.get(chat_id)
-        if not state:
-            return
-        ch = state["chapter"]
-        idx = state["index"]
+        if not state: return
+        ch = state["chapter"]; idx = state["index"]
         q, opts, correct, hint = CHAPTERS[ch]["quiz"][idx]
-        prefix = "answer_"
-        total = len(CHAPTERS[ch]["quiz"])
+        prefix = "answer_"; total = len(CHAPTERS[ch]["quiz"])
 
     kb = InlineKeyboardMarkup(row_width=2)
     for i, opt in enumerate(opts):
         kb.add(InlineKeyboardButton(opt, callback_data=f"{prefix}{i}"))
 
     text = f"🎯 سؤال {idx+1} از {total}\n\n{q}"
-
     if edit_msg_id:
         bot.edit_message_text(text, chat_id=chat_id, message_id=edit_msg_id, reply_markup=kb)
     else:
