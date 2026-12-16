@@ -5,7 +5,7 @@ from flask import Flask
 import threading
 
 # ⚠️ توکن ربات فیزیک خود را اینجا بگذارید
-TOKEN = 'توکن_ربات_فیزیک_خودت_رو_اینجا_بذار'
+TOKEN = '9020676498:AAFUt9lZI1yGfohTwvSCS3JS0kdShY6coNw'
 bot = telebot.TeleBot(TOKEN)
 
 app = Flask(__name__)
